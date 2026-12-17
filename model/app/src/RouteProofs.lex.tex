@@ -1,0 +1,84 @@
+\begin{lexlean}{RouteProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Loader}
+\importmodule{Route}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksOwnHashAlwaysMatches,
+  parameters: [load : Route::Arrival],
+  result: Bool,
+  body: ((((Route::arriveCode load) =? (Route::accept)) && (Route::hasOwn load)) && (not (0 <? (project load ownMatches))))
+}
+
+theorem{
+  name: ownHashAlwaysMatches,
+  parameters: [load : Route::Arrival],
+  statement: ((breaksOwnHashAlwaysMatches load) = false),
+  proof: linear_arithmetic{definitions: [Route::accept, Route::arriveCode, Route::bareCode, Route::conflict, Route::conflicts, Route::fetch, Route::hasOwn, Route::leansOnStarter, Route::nothingToCheck, Route::ownCode, Route::recordCode, Route::wrongHash, breaksOwnHashAlwaysMatches]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksConflictNeverAccepted,
+  parameters: [load : Route::Arrival],
+  result: Bool,
+  body: ((Route::conflicts load) && ((Route::arriveCode load) =? (Route::accept)))
+}
+
+theorem{
+  name: conflictNeverAccepted,
+  parameters: [load : Route::Arrival],
+  statement: ((breaksConflictNeverAccepted load) = false),
+  proof: linear_arithmetic{definitions: [Route::accept, Route::arriveCode, Route::bareCode, Route::conflict, Route::conflicts, Route::fetch, Route::hasOwn, Route::leansOnStarter, Route::nothingToCheck, Route::ownCode, Route::recordCode, Route::wrongHash, breaksConflictNeverAccepted]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksJoinedAnswersAsAlone,
+  parameters: [load : Route::Arrival],
+  result: Bool,
+  body: (((Route::hasOwn load) || (0 <? (project load recordHasDigest))) && (not ((Route::arriveCode (Route::asJoined load)) =? (Route::arriveCode (Route::asAlone load)))))
+}
+
+theorem{
+  name: joinedAnswersAsAlone,
+  parameters: [load : Route::Arrival],
+  statement: ((breaksJoinedAnswersAsAlone load) = false),
+  proof: linear_arithmetic{definitions: [Route::accept, Route::arriveCode, Route::asAlone, Route::asJoined, Route::bareCode, Route::conflict, Route::conflicts, Route::fetch, Route::hasOwn, Route::leansOnStarter, Route::nothingToCheck, Route::ownCode, Route::recordCode, Route::wrongHash, breaksJoinedAnswersAsAlone]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksOnlyASizedCacheHitIsUnchecked,
+  parameters: [load : Route::Arrival],
+  result: Bool,
+  body: (((((Route::arriveCode load) =? (Route::accept)) && (not ((0 <? (project load ownMatches)) || ((0 <? (project load recordHasDigest)) && (0 <? (project load recordMatches)))))) && (not (((project load route) =? 2) && ((0 <? (project load sizeMatches)) && (not (Route::hasOwn load)))))) && (not ((not (Route::hasOwn load)) && (Route::leansOnStarter load))))
+}
+
+theorem{
+  name: onlyASizedCacheHitIsUnchecked,
+  parameters: [load : Route::Arrival],
+  statement: ((breaksOnlyASizedCacheHitIsUnchecked load) = false),
+  proof: linear_arithmetic{definitions: [Route::accept, Route::arriveCode, Route::bareCode, Route::conflict, Route::conflicts, Route::fetch, Route::hasOwn, Route::leansOnStarter, Route::nothingToCheck, Route::ownCode, Route::recordCode, Route::wrongHash, breaksOnlyASizedCacheHitIsUnchecked]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksAgreesWithTheAcceptRule,
+  parameters: [load : Route::Arrival],
+  result: Bool,
+  body: ((((project load route) =? 0) && (not (Route::conflicts load))) && ((((Route::arriveCode load) =? (Route::accept)) && (not ((Loader::judgeCode (Route::asLoad load)) =? (Loader::answerAccept)))) || (((Loader::judgeCode (Route::asLoad load)) =? (Loader::answerAccept)) && (not ((Route::arriveCode load) =? (Route::accept))))))
+}
+
+theorem{
+  name: agreesWithTheAcceptRule,
+  parameters: [load : Route::Arrival],
+  statement: ((breaksAgreesWithTheAcceptRule load) = false),
+  proof: linear_arithmetic{definitions: [Loader::answerAccept, Loader::answerNothingToCheck, Loader::answerWrongAddress, Loader::answerWrongChecksum, Loader::checksumCode, Loader::judgeCode, Loader::recordCode, Route::accept, Route::arriveCode, Route::asLoad, Route::bareCode, Route::conflict, Route::conflicts, Route::fetch, Route::hasOwn, Route::leansOnStarter, Route::nothingToCheck, Route::ownCode, Route::recordCode, Route::wrongHash, breaksAgreesWithTheAcceptRule]},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

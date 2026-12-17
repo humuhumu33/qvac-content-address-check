@@ -1,0 +1,112 @@
+\begin{lexlean}{Route}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Loader}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: Arrival,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: route, type: Nat},
+    {name: hasAddress, type: Nat},
+    {name: hasChecksum, type: Nat},
+    {name: sameHash, type: Nat},
+    {name: ownMatches, type: Nat},
+    {name: recordHasDigest, type: Nat},
+    {name: recordMatches, type: Nat},
+    {name: sizeMatches, type: Nat},
+    {name: starterAccepts, type: Nat}
+  ]
+}
+
+definition{name: accept, parameters: [], result: Nat, body: 1}
+
+definition{name: wrongHash, parameters: [], result: Nat, body: 2}
+
+definition{name: nothingToCheck, parameters: [], result: Nat, body: 3}
+
+definition{name: conflict, parameters: [], result: Nat, body: 4}
+
+definition{name: fetch, parameters: [], result: Nat, body: 5}
+
+definition{
+  name: conflicts,
+  parameters: [load : Arrival],
+  result: Bool,
+  body: (((0 <? (project load hasAddress)) && (0 <? (project load hasChecksum))) && (not (0 <? (project load sameHash))))
+}
+
+definition{
+  name: hasOwn,
+  parameters: [load : Arrival],
+  result: Bool,
+  body: ((0 <? (project load hasAddress)) || (0 <? (project load hasChecksum)))
+}
+
+definition{
+  name: recordCode,
+  parameters: [load : Arrival],
+  result: Nat,
+  body: (if (0 <? (project load recordHasDigest)) then (if (0 <? (project load recordMatches)) then (accept) else (wrongHash)) else (nothingToCheck))
+}
+
+definition{
+  name: ownCode,
+  parameters: [load : Arrival],
+  result: Nat,
+  body: (if (0 <? (project load ownMatches)) then (accept) else (if (((project load route) =? 2) && (0 <? (project load hasAddress))) then (fetch) else (wrongHash)))
+}
+
+definition{
+  name: leansOnStarter,
+  parameters: [load : Arrival],
+  result: Bool,
+  body: ((((project load route) =? 1) && (not (0 <? (project load recordHasDigest)))) && (0 <? (project load starterAccepts)))
+}
+
+definition{
+  name: bareCode,
+  parameters: [load : Arrival],
+  result: Nat,
+  body: (if ((project load route) =? 2) then (if (0 <? (project load sizeMatches)) then (accept) else (fetch)) else (if (leansOnStarter load) then (accept) else (recordCode load)))
+}
+
+definition{
+  name: arriveCode,
+  parameters: [load : Arrival],
+  result: Nat,
+  body: (if (conflicts load) then (conflict) else (if (hasOwn load) then (ownCode load) else (bareCode load)))
+}
+
+definition{
+  name: asJoined,
+  parameters: [load : Arrival],
+  result: Arrival,
+  body: (record Arrival {route := 1, hasAddress := (project load hasAddress), hasChecksum := (project load hasChecksum), sameHash := (project load sameHash), ownMatches := (project load ownMatches), recordHasDigest := (project load recordHasDigest), recordMatches := (project load recordMatches), sizeMatches := (project load sizeMatches), starterAccepts := (project load starterAccepts)})
+}
+
+definition{
+  name: asAlone,
+  parameters: [load : Arrival],
+  result: Arrival,
+  body: (record Arrival {route := 0, hasAddress := (project load hasAddress), hasChecksum := (project load hasChecksum), sameHash := (project load sameHash), ownMatches := (project load ownMatches), recordHasDigest := (project load recordHasDigest), recordMatches := (project load recordMatches), sizeMatches := (project load sizeMatches), starterAccepts := (project load starterAccepts)})
+}
+
+definition{
+  name: starterRefused,
+  parameters: [load : Arrival],
+  result: Arrival,
+  body: (record Arrival {route := (project load route), hasAddress := (project load hasAddress), hasChecksum := (project load hasChecksum), sameHash := (project load sameHash), ownMatches := (project load ownMatches), recordHasDigest := (project load recordHasDigest), recordMatches := (project load recordMatches), sizeMatches := (project load sizeMatches), starterAccepts := 0})
+}
+
+definition{
+  name: asLoad,
+  parameters: [load : Arrival],
+  result: Loader::Load,
+  body: (record Loader::Load {addressPath := (if (0 <? (project load hasAddress)) then 1 else 0), addressMatches := (if (0 <? (project load ownMatches)) then 1 else 0), hasExpected := (if (0 <? (project load hasChecksum)) then 1 else 0), expectedMatches := (if (0 <? (project load ownMatches)) then 1 else 0), recordHasDigest := (if (0 <? (project load recordHasDigest)) then 1 else 0), recordMatches := (if (0 <? (project load recordMatches)) then 1 else 0)})
+}
+\end{semanticmodule}
+\end{lexlean}

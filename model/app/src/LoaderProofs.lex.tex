@@ -1,0 +1,121 @@
+\begin{lexlean}{LoaderProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Loader}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksNothingUnchecked,
+  parameters: [load : Loader::Load],
+  result: Bool,
+  body: ((Loader::proposed load) && (not ((((project load addressPath) =? 1) && ((project load addressMatches) =? 1)) || ((((project load hasExpected) =? 1) && ((project load expectedMatches) =? 1)) || (((project load recordHasDigest) =? 1) && ((project load recordMatches) =? 1))))))
+}
+
+theorem{
+  name: nothingUnchecked,
+  parameters: [load : Loader::Load],
+  statement: ((breaksNothingUnchecked load) = false),
+  proof: linear_arithmetic{definitions: [Loader::proposed, breaksNothingUnchecked]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksNeverLooser,
+  parameters: [load : Loader::Load],
+  result: Bool,
+  body: ((Loader::proposed load) && (not (Loader::today load)))
+}
+
+theorem{
+  name: neverLooser,
+  parameters: [load : Loader::Load],
+  statement: ((breaksNeverLooser load) = false),
+  proof: linear_arithmetic{definitions: [Loader::proposed, Loader::today, breaksNeverLooser]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksPinnedUnchanged,
+  parameters: [load : Loader::Load],
+  result: Bool,
+  body: (((not ((project load addressPath) =? 1)) && ((project load hasExpected) =? 1)) && ((Loader::today load) && (not (Loader::proposed load))))
+}
+
+theorem{
+  name: pinnedUnchanged,
+  parameters: [load : Loader::Load],
+  statement: ((breaksPinnedUnchanged load) = false),
+  proof: linear_arithmetic{definitions: [Loader::proposed, Loader::today, breaksPinnedUnchanged]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksAddressPathNeedsAddress,
+  parameters: [load : Loader::Load],
+  result: Bool,
+  body: ((((project load addressPath) =? 1) && (Loader::proposed load)) && (not ((project load addressMatches) =? 1)))
+}
+
+theorem{
+  name: addressPathNeedsAddress,
+  parameters: [load : Loader::Load],
+  statement: ((breaksAddressPathNeedsAddress load) = false),
+  proof: linear_arithmetic{definitions: [Loader::proposed, breaksAddressPathNeedsAddress]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: flippedBit,
+  parameters: [],
+  result: Loader::Load,
+  body: (record Loader::Load {addressPath := 0, addressMatches := 0, hasExpected := 0, expectedMatches := 0, recordHasDigest := 1, recordMatches := 0})
+}
+
+theorem{
+  name: todayTakesTheFlippedBit,
+  parameters: [],
+  statement: ((Loader::today (flippedBit)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: proposedRefusesTheFlippedBit,
+  parameters: [],
+  statement: ((Loader::proposed (flippedBit)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: breaksAcceptOnlyIfProposed,
+  parameters: [load : Loader::Load],
+  result: Bool,
+  body: (((Loader::judgeCode load) =? (Loader::answerAccept)) && (not (Loader::proposed load)))
+}
+
+theorem{
+  name: acceptOnlyIfProposed,
+  parameters: [load : Loader::Load],
+  statement: ((breaksAcceptOnlyIfProposed load) = false),
+  proof: linear_arithmetic{definitions: [Loader::answerAccept, Loader::answerNothingToCheck, Loader::answerWrongAddress, Loader::answerWrongChecksum, Loader::checksumCode, Loader::judgeCode, Loader::proposed, Loader::recordCode, breaksAcceptOnlyIfProposed]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksProposedIsAccepted,
+  parameters: [load : Loader::Load],
+  result: Bool,
+  body: ((Loader::proposed load) && (not ((Loader::judgeCode load) =? (Loader::answerAccept))))
+}
+
+theorem{
+  name: proposedIsAccepted,
+  parameters: [load : Loader::Load],
+  statement: ((breaksProposedIsAccepted load) = false),
+  proof: linear_arithmetic{definitions: [Loader::answerAccept, Loader::answerNothingToCheck, Loader::answerWrongAddress, Loader::answerWrongChecksum, Loader::checksumCode, Loader::judgeCode, Loader::proposed, Loader::recordCode, breaksProposedIsAccepted]},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

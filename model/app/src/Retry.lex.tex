@@ -1,0 +1,50 @@
+\begin{lexlean}{Retry}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: Failure,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: joined, type: Nat},
+    {name: kind, type: Nat},
+    {name: hasOwn, type: Nat},
+    {name: sameAsOwn, type: Nat},
+    {name: seenBefore, type: Nat}
+  ]
+}
+
+definition{name: noCheck, parameters: [], result: Nat, body: 0}
+
+definition{name: nothingToCheck, parameters: [], result: Nat, body: 1}
+
+definition{name: askedValue, parameters: [], result: Nat, body: 2}
+
+definition{name: recordValue, parameters: [], result: Nat, body: 3}
+
+definition{
+  name: ownCheckFailed,
+  parameters: [failed : Failure],
+  result: Bool,
+  body: ((((project failed kind) =? (nothingToCheck)) && (not (0 <? (project failed hasOwn)))) || ((((project failed kind) =? (askedValue)) && ((0 <? (project failed hasOwn)) && (0 <? (project failed sameAsOwn)))) || (((project failed kind) =? (recordValue)) && ((not (0 <? (project failed hasOwn))) || (0 <? (project failed sameAsOwn))))))
+}
+
+definition{
+  name: othersCheckFailed,
+  parameters: [failed : Failure],
+  result: Bool,
+  body: ((((project failed kind) =? (nothingToCheck)) && (0 <? (project failed hasOwn))) || ((((project failed kind) =? (askedValue)) && (not ((0 <? (project failed hasOwn)) && (0 <? (project failed sameAsOwn))))) || (((project failed kind) =? (recordValue)) && ((0 <? (project failed hasOwn)) && (not (0 <? (project failed sameAsOwn)))))))
+}
+
+definition{
+  name: triesAgain,
+  parameters: [failed : Failure],
+  result: Bool,
+  body: (((0 <? (project failed joined)) && (othersCheckFailed failed)) && (not (((project failed kind) =? (askedValue)) && (0 <? (project failed seenBefore)))))
+}
+
+\end{semanticmodule}
+\end{lexlean}

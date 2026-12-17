@@ -1,0 +1,69 @@
+\begin{lexlean}{RetryProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Retry}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksOwnFailureIsFinal,
+  parameters: [failed : Retry::Failure],
+  result: Bool,
+  body: ((Retry::triesAgain failed) && (Retry::ownCheckFailed failed))
+}
+
+theorem{
+  name: ownFailureIsFinal,
+  parameters: [failed : Retry::Failure],
+  statement: ((breaksOwnFailureIsFinal failed) = false),
+  proof: linear_arithmetic{definitions: [Retry::askedValue, Retry::nothingToCheck, Retry::othersCheckFailed, Retry::ownCheckFailed, Retry::recordValue, Retry::triesAgain, breaksOwnFailureIsFinal]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksHashSurvivesAWrongRecord,
+  parameters: [failed : Retry::Failure],
+  result: Bool,
+  body: ((((0 <? (project failed joined)) && (0 <? (project failed hasOwn))) && ((not (0 <? (project failed sameAsOwn))) && (((project failed kind) =? (Retry::recordValue)) || ((project failed kind) =? (Retry::nothingToCheck))))) && (not (Retry::triesAgain failed)))
+}
+
+theorem{
+  name: hashSurvivesAWrongRecord,
+  parameters: [failed : Retry::Failure],
+  statement: ((breaksHashSurvivesAWrongRecord failed) = false),
+  proof: linear_arithmetic{definitions: [Retry::askedValue, Retry::nothingToCheck, Retry::othersCheckFailed, Retry::ownCheckFailed, Retry::recordValue, Retry::triesAgain, breaksHashSurvivesAWrongRecord]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksHashSurvivesAnotherHash,
+  parameters: [failed : Retry::Failure],
+  result: Bool,
+  body: ((((0 <? (project failed joined)) && ((project failed kind) =? (Retry::askedValue))) && ((not ((0 <? (project failed hasOwn)) && (0 <? (project failed sameAsOwn)))) && (not (0 <? (project failed seenBefore))))) && (not (Retry::triesAgain failed)))
+}
+
+theorem{
+  name: hashSurvivesAnotherHash,
+  parameters: [failed : Retry::Failure],
+  statement: ((breaksHashSurvivesAnotherHash failed) = false),
+  proof: linear_arithmetic{definitions: [Retry::askedValue, Retry::nothingToCheck, Retry::othersCheckFailed, Retry::ownCheckFailed, Retry::recordValue, Retry::triesAgain, breaksHashSurvivesAnotherHash]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksOnlyAJoinedCheckRepeats,
+  parameters: [failed : Retry::Failure],
+  result: Bool,
+  body: ((Retry::triesAgain failed) && ((not (0 <? (project failed joined))) || ((project failed kind) =? 0)))
+}
+
+theorem{
+  name: onlyAJoinedCheckRepeats,
+  parameters: [failed : Retry::Failure],
+  statement: ((breaksOnlyAJoinedCheckRepeats failed) = false),
+  proof: linear_arithmetic{definitions: [Retry::askedValue, Retry::nothingToCheck, Retry::othersCheckFailed, Retry::ownCheckFailed, Retry::recordValue, Retry::triesAgain, breaksOnlyAJoinedCheckRepeats]},
+  axioms: [Quot.sound, propext]
+}
+
+\end{semanticmodule}
+\end{lexlean}

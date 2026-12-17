@@ -1,0 +1,43 @@
+\begin{lexlean}{Removal}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: Removal,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: path, type: Nat},
+    {name: address, type: Nat},
+    {name: running, type: Nat},
+    {name: loadByAddress, type: Nat},
+    {name: loadPath, type: Nat},
+    {name: loadAddress, type: Nat}
+  ]
+}
+
+definition{
+  name: readsTheseBlocks,
+  parameters: [removal : Removal],
+  result: Bool,
+  body: (((project removal loadPath) =? (project removal path)) && ((project removal loadAddress) =? (project removal address)))
+}
+
+definition{
+  name: blocked,
+  parameters: [removal : Removal],
+  result: Bool,
+  body: (((0 <? (project removal loadByAddress)) && ((project removal loadAddress) =? (project removal address))) || ((not (0 <? (project removal loadByAddress))) && ((project removal loadPath) =? (project removal path))))
+}
+
+definition{
+  name: clears,
+  parameters: [removal : Removal],
+  result: Bool,
+  body: (not ((0 <? (project removal running)) && (blocked removal)))
+}
+
+\end{semanticmodule}
+\end{lexlean}

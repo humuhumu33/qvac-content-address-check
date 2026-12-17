@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QVAC load rules</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="prism.css">
+  <script src="prism-ui.js"></script>
+  <script type="module" src="prism.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div data-slot="app">
+    <header data-slot="toolbar">
+      <h1 class="text-base font-semibold">QVAC load rules</h1>
+    </header>
+    <main class="flex flex-col flex-1 gap-6 w-full max-w-3xl mx-auto px-6 py-8">
+      <p class="text-base text-muted-foreground">The rules of tetherto/qvac#6363, answered by the LexLean model on this machine. Lean checks the rules. This page only asks and shows.</p>
+
+      <section data-slot="card" aria-labelledby="named">
+        <div data-slot="card-header"><h2 data-slot="card-title" id="named">Cases to look at first</h2></div>
+        <div data-slot="card-content">
+          <div data-slot="table-container">
+          <table data-slot="table">
+            <thead><tr><th scope="col">Situation</th><th scope="col">Request</th><th scope="col">The model answers</th></tr></thead>
+            <tbody id="cases"></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <form data-slot="card" id="own" aria-labelledby="ask">
+        <div data-slot="card-header"><h2 data-slot="card-title" id="ask">Your own case</h2></div>
+        <div data-slot="card-content" class="flex flex-col gap-4">
+          <div data-slot="field">
+            <label data-slot="label" for="route">How the file arrives</label>
+            <select data-slot="select" id="route">
+              <option value="0">Its own download</option>
+              <option value="1">A download another caller started</option>
+              <option value="2">The cache</option>
+            </select>
+          </div>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox"> The app loads by hash address</label>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox"> The app passes sha256Checksum</label>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox"> Both name the same hash</label>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox"> The file matches the app's hash</label>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox" checked> The record has a SHA-256</label>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox"> The file matches the record</label>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox"> The cached file has the size the app expects</label>
+          <label data-slot="label"><input data-slot="checkbox" type="checkbox"> The caller that started the download accepts it</label>
+          <div data-slot="alert" role="status"><p data-slot="alert-title" id="answer"></p><p data-slot="alert-description" id="request"></p></div>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

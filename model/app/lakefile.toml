@@ -1,0 +1,6 @@
+name = "PrismQvacaccept"
+version = "0.1.0"
+defaultTargets = ["PrismQvacaccept"]
+
+[[lean_lib]]
+name = "PrismQvacaccept"

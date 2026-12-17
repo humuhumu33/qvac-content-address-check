@@ -1,0 +1,39 @@
+\begin{lexlean}{RemovalProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Removal}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksRunningBlocksAreKept,
+  parameters: [removal : Removal::Removal],
+  result: Bool,
+  body: ((Removal::clears removal) && ((0 <? (project removal running)) && (Removal::readsTheseBlocks removal)))
+}
+
+theorem{
+  name: runningBlocksAreKept,
+  parameters: [removal : Removal::Removal],
+  statement: ((breaksRunningBlocksAreKept removal) = false),
+  proof: linear_arithmetic{definitions: [Removal::blocked, Removal::clears, Removal::readsTheseBlocks, breaksRunningBlocksAreKept]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksIdleFilesCanBeDeleted,
+  parameters: [removal : Removal::Removal],
+  result: Bool,
+  body: ((not (0 <? (project removal running))) && (not (Removal::clears removal)))
+}
+
+theorem{
+  name: idleFilesCanBeDeleted,
+  parameters: [removal : Removal::Removal],
+  statement: ((breaksIdleFilesCanBeDeleted removal) = false),
+  proof: linear_arithmetic{definitions: [Removal::blocked, Removal::clears, breaksIdleFilesCanBeDeleted]},
+  axioms: [Quot.sound, propext]
+}
+
+\end{semanticmodule}
+\end{lexlean}
